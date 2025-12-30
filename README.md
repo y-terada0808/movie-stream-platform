@@ -1,36 +1,133 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 動画配信プラットフォーム
 
-## Getting Started
+Udemyクローンを参考にした、月額制動画配信プラットフォームのMVP（最小実行可能製品）です。
 
-First, run the development server:
+## プロジェクト概要
+
+このプロジェクトは、Next.js 16とReact 19を使用して構築された動画配信プラットフォームです。YouTube埋め込み動画を使用して、コース形式で動画コンテンツを提供します。
+
+### 主な機能
+
+- 📚 **コース一覧**: 複数のコースをカード形式で表示
+- 📖 **コース詳細**: コースの詳細情報とセクション一覧を表示
+- 🎥 **動画視聴**: YouTube埋め込みプレイヤーで動画を視聴
+- 📊 **進捗管理**: 視聴済み動画のマーキングと進捗率の表示
+- 🔄 **自動遷移**: 動画終了時に自動で次の動画へ遷移
+- 📱 **レスポンシブデザイン**: モバイル、タブレット、デスクトップに対応
+
+## 技術スタック
+
+- **フレームワーク**: Next.js 16.1.1 (App Router)
+- **言語**: TypeScript 5
+- **UIライブラリ**: React 19.2.3
+- **スタイリング**: Tailwind CSS 4
+- **動画**: YouTube IFrame Player API
+
+## セットアップ
+
+### 必要な環境
+
+- Node.js 18以上
+- npm, yarn, pnpm, または bun
+
+### インストール
 
 ```bash
+# 依存関係のインストール
+npm install
+
+# 開発サーバーの起動
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+ブラウザで [http://localhost:3000](http://localhost:3000) を開いてください。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### ビルド
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+# 本番用ビルド
+npm run build
 
-## Learn More
+# 本番サーバーの起動
+npm start
+```
 
-To learn more about Next.js, take a look at the following resources:
+## プロジェクト構造
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+movie-stream-platform-with-cursor/
+├── app/                    # Next.js App Router
+│   ├── page.tsx           # トップページ（コース一覧）
+│   ├── courses/           # コース関連ページ
+│   │   └── [courseId]/
+│   │       ├── page.tsx   # コース詳細ページ
+│   │       └── watch/     # コース視聴ページ
+│   ├── layout.tsx         # ルートレイアウト
+│   └── globals.css        # グローバルスタイル
+├── components/            # 再利用可能なコンポーネント
+│   ├── ui/               # 基本UIコンポーネント
+│   ├── course/           # コース関連コンポーネント
+│   └── layout/           # レイアウトコンポーネント
+├── lib/                  # ユーティリティとヘルパー
+│   ├── data/            # データと型定義
+│   ├── utils/           # ユーティリティ関数
+│   └── constants/       # 定数
+└── docs/                # プロジェクトドキュメント
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## デプロイ
 
-## Deploy on Vercel
+### Vercelへのデプロイ
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+このプロジェクトはVercelに最適化されています。
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. [Vercel](https://vercel.com)にアカウントを作成
+2. GitHubリポジトリを接続
+3. プロジェクトをインポート
+4. デプロイボタンをクリック
+
+Vercelが自動的にNext.jsプロジェクトを検出し、最適な設定でデプロイします。
+
+### 環境変数
+
+現在、環境変数は不要です。将来的にAPIキーなどが必要になった場合は、Vercelのダッシュボードで設定できます。
+
+## 開発ガイド
+
+### コーディング規約
+
+- TypeScriptの型定義を必ず使用
+- コンポーネントはPascalCaseで命名
+- 関数・変数はcamelCaseで命名
+- Tailwind CSSを使用してスタイリング
+
+### ドキュメント
+
+詳細なドキュメントは`docs/`ディレクトリを参照してください：
+
+- `docs/requirements.md` - 要件定義
+- `docs/architecture.md` - アーキテクチャ設計
+- `docs/tech-stack.md` - 技術スタック
+- `docs/progress.md` - 進捗管理
+- `docs/tasks.md` - タスク管理
+
+## 今後の拡張予定
+
+- ユーザー認証機能
+- 決済機能（月額サブスクリプション）
+- 視聴履歴の保存（サーバー側）
+- お気に入り機能
+- コメント・レビュー機能
+- 検索機能
+- カテゴリ・タグ機能
+
+## ライセンス
+
+このプロジェクトはプライベートプロジェクトです。
+
+## 参考リンク
+
+- [Next.js Documentation](https://nextjs.org/docs)
+- [React Documentation](https://react.dev/)
+- [Tailwind CSS Documentation](https://tailwindcss.com/docs)
+- [YouTube IFrame Player API](https://developers.google.com/youtube/iframe_api_reference)
