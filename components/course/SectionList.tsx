@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Course, Section, Video } from '@/lib/data/types';
+import { Course } from '@/lib/data/types';
 import { formatDuration } from '@/lib/utils/format';
 import { isVideoWatched } from '@/lib/utils/progress';
 
@@ -79,40 +79,78 @@ export default function SectionList({
     setExpandedSections(newExpanded);
   };
 
+  // 進捗計算
+  const totalVideos = course.sections.reduce((acc, s) => acc + s.videos.length, 0);
+  const watchedCount = watchedVideos.size;
+  const progressPercent = totalVideos > 0 ? Math.round((watchedCount / totalVideos) * 100) : 0;
+
   return (
-    <div className="bg-white border rounded-lg shadow-sm">
-      <div className="p-4 border-b">
-        <h3 className="font-semibold text-gray-900">カリキュラム</h3>
-        <p className="text-sm text-gray-600 mt-1">
-          {course.sections.length}セクション
-        </p>
+    <div className="bg-[var(--background-secondary)] border border-[var(--border)] rounded-xl overflow-hidden">
+      {/* ヘッダー */}
+      <div className="p-4 border-b border-[var(--border)] bg-[var(--background-tertiary)]">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="font-semibold text-[var(--foreground)] flex items-center gap-2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" className="text-[var(--accent)]">
+              <rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" strokeWidth="2" fill="none" />
+              <path d="M3 10H21" stroke="currentColor" strokeWidth="2" />
+            </svg>
+            コース内容
+          </h3>
+          <span className="text-xs text-[var(--foreground-muted)]">
+            {watchedCount}/{totalVideos} 完了
+          </span>
+        </div>
+        
+        {/* ミニプログレスバー */}
+        <div className="relative w-full h-1.5 bg-[var(--background)] rounded-full overflow-hidden">
+          <div
+            className="absolute top-0 left-0 h-full bg-[var(--accent)] rounded-full transition-all duration-300"
+            style={{ width: `${progressPercent}%` }}
+          />
+        </div>
       </div>
 
-      <div className="divide-y">
+      {/* セクションリスト */}
+      <div className="divide-y divide-[var(--border)] max-h-[calc(100vh-280px)] overflow-y-auto">
         {course.sections.map((section) => {
           const isExpanded = expandedSections.has(section.id);
           const isCurrentSection = section.id === currentSectionId;
+          const sectionWatched = section.videos.filter(v => watchedVideos.has(v.id)).length;
 
           return (
-            <div key={section.id} className={isCurrentSection ? 'bg-blue-50' : ''}>
+            <div key={section.id}>
               <button
                 onClick={() => toggleSection(section.id)}
                 aria-expanded={isExpanded}
                 aria-controls={`section-${section.id}`}
-                className="w-full px-4 py-3 text-left hover:bg-gray-50 transition-colors flex items-center justify-between focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                className={`
+                  w-full px-4 py-3 text-left transition-colors duration-200 
+                  flex items-center justify-between
+                  hover:bg-[var(--background-tertiary)]
+                  focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-inset
+                  ${isCurrentSection ? 'bg-[var(--accent)] bg-opacity-5 border-l-2 border-l-[var(--accent)]' : ''}
+                `}
               >
-                <div className="flex-1">
-                  <div className="font-medium text-gray-900">
-                    {section.order}. {section.title}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="flex items-center justify-center w-6 h-6 rounded-md bg-[var(--background-tertiary)] text-[var(--foreground-muted)] text-xs font-medium">
+                      {section.order}
+                    </span>
+                    <span className="font-medium text-sm text-[var(--foreground)] truncate">
+                      {section.title}
+                    </span>
                   </div>
-                  <div className="text-xs text-gray-500 mt-1">
-                    {section.videos.length}動画
+                  <div className="flex items-center gap-2 mt-1 ml-8">
+                    <span className="text-xs text-[var(--foreground-muted)]">
+                      {sectionWatched}/{section.videos.length} 動画
+                    </span>
                   </div>
                 </div>
                 <svg
-                  className={`w-5 h-5 text-gray-500 transition-transform ${
-                    isExpanded ? 'transform rotate-90' : ''
-                  }`}
+                  className={`
+                    w-4 h-4 text-[var(--foreground-muted)] transition-transform duration-200 flex-shrink-0
+                    ${isExpanded ? 'rotate-90' : ''}
+                  `}
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -126,8 +164,13 @@ export default function SectionList({
                 </svg>
               </button>
 
+              {/* 動画リスト */}
               {isExpanded && (
-                <div id={`section-${section.id}`} className="px-4 pb-2" role="list">
+                <div 
+                  id={`section-${section.id}`} 
+                  className="bg-[var(--background)] border-t border-[var(--border)]"
+                  role="list"
+                >
                   {section.videos.map((video) => {
                     const isCurrentVideo = video.id === currentVideoId;
                     const isWatched = watchedVideos.has(video.id);
@@ -139,41 +182,49 @@ export default function SectionList({
                         role="listitem"
                         aria-current={isCurrentVideo ? 'page' : undefined}
                         aria-label={`${video.title}${isWatched ? ' (視聴済み)' : ''}`}
-                        className={`block px-3 py-2 rounded text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-                          isCurrentVideo
-                            ? 'bg-blue-100 text-blue-900 font-medium'
+                        className={`
+                          flex items-center gap-3 px-4 py-3 text-sm transition-all duration-200
+                          border-l-2
+                          ${isCurrentVideo 
+                            ? 'bg-[var(--accent)] bg-opacity-10 border-l-[var(--accent)] text-[var(--foreground)]' 
                             : isWatched
-                            ? 'text-gray-600 bg-gray-50'
-                            : 'text-gray-700 hover:bg-gray-50'
-                        }`}
+                              ? 'border-l-transparent text-[var(--foreground-muted)] hover:bg-[var(--background-secondary)]'
+                              : 'border-l-transparent text-[var(--foreground-secondary)] hover:bg-[var(--background-secondary)] hover:text-[var(--foreground)]'
+                          }
+                        `}
                       >
-                        <div className="flex items-center">
-                          <span className="mr-2 flex-shrink-0">
-                            {isCurrentVideo ? (
-                              '▶'
-                            ) : isWatched ? (
-                              <svg
-                                className="w-4 h-4 text-green-600"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={2}
-                                  d="M5 13l4 4L19 7"
-                                />
-                              </svg>
-                            ) : (
-                              '○'
-                            )}
-                          </span>
-                          <span className="flex-1">{video.title}</span>
-                          <span className="text-xs text-gray-500 ml-2">
-                            {formatDuration(video.duration)}
-                          </span>
-                        </div>
+                        {/* ステータスアイコン */}
+                        <span className="flex-shrink-0 w-6 h-6 flex items-center justify-center">
+                          {isCurrentVideo ? (
+                            <span className="w-3 h-3 rounded-full bg-[var(--accent)] animate-pulse" />
+                          ) : isWatched ? (
+                            <svg
+                              className="w-5 h-5 text-[var(--success)]"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M5 13l4 4L19 7"
+                              />
+                            </svg>
+                          ) : (
+                            <span className="w-3 h-3 rounded-full border-2 border-[var(--border-light)]" />
+                          )}
+                        </span>
+
+                        {/* 動画タイトル */}
+                        <span className="flex-1 truncate">
+                          {video.title}
+                        </span>
+
+                        {/* 時間 */}
+                        <span className="flex-shrink-0 text-xs text-[var(--foreground-muted)] tabular-nums">
+                          {formatDuration(video.duration)}
+                        </span>
                       </Link>
                     );
                   })}
@@ -186,4 +237,3 @@ export default function SectionList({
     </div>
   );
 }
-

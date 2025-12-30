@@ -148,53 +148,76 @@ export default function VideoPlayer({
   const prevVideo = getPreviousVideo(course, currentVideoId);
 
   return (
-    <div>
-      <div className="relative w-full aspect-video bg-black rounded-lg overflow-hidden mb-4">
+    <div className="space-y-4">
+      {/* 動画プレイヤー */}
+      <div className="relative w-full aspect-video bg-[var(--background)] rounded-xl overflow-hidden shadow-[var(--shadow-xl)] border border-[var(--border)]">
         <div
           ref={playerRef}
           className="w-full h-full"
           aria-label="YouTube動画プレイヤー"
         />
+        
+        {/* ローディング表示 */}
         {!isPlayerReady && (
           <div
-            className="absolute inset-0 flex items-center justify-center text-white"
+            className="absolute inset-0 flex items-center justify-center bg-[var(--background)]"
             role="status"
             aria-live="polite"
           >
             <div className="text-center">
-              <div
-                className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto mb-4"
-                aria-hidden="true"
-              ></div>
-              <p>動画を読み込み中...</p>
+              {/* スピナー */}
+              <div className="relative w-16 h-16 mx-auto mb-4">
+                <div className="absolute inset-0 rounded-full border-4 border-[var(--border)]" />
+                <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-[var(--accent)] animate-spin" />
+              </div>
+              <p className="text-sm text-[var(--foreground-muted)]">動画を読み込み中...</p>
             </div>
           </div>
         )}
       </div>
 
-      <nav aria-label="動画ナビゲーション" className="flex gap-4">
-        {prevVideo && (
-          <Button
-            onClick={handlePreviousVideo}
-            variant="outline"
-            size="md"
-            aria-label="前の動画に移動"
-          >
-            ← 前の動画
-          </Button>
-        )}
-        {nextVideo && (
-          <Button
-            onClick={handleNextVideo}
-            variant="primary"
-            size="md"
-            aria-label="次の動画に移動"
-          >
-            次の動画 →
-          </Button>
-        )}
+      {/* ナビゲーションボタン */}
+      <nav 
+        aria-label="動画ナビゲーション" 
+        className="flex items-center justify-between gap-4 pt-2"
+      >
+        <div>
+          {prevVideo && (
+            <Button
+              onClick={handlePreviousVideo}
+              variant="ghost"
+              size="md"
+              aria-label="前の動画に移動"
+              icon={
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" className="text-current">
+                  <path d="M15 18L9 12L15 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              }
+            >
+              前の動画
+            </Button>
+          )}
+        </div>
+
+        <div>
+          {nextVideo && (
+            <Button
+              onClick={handleNextVideo}
+              variant="primary"
+              size="md"
+              aria-label="次の動画に移動"
+              icon={
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" className="text-current">
+                  <path d="M9 18L15 12L9 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              }
+              iconPosition="right"
+            >
+              次の動画
+            </Button>
+          )}
+        </div>
       </nav>
     </div>
   );
 }
-

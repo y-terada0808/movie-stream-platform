@@ -34,9 +34,16 @@ export default async function CourseWatchPage({
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <p>動画が見つかりませんでした</p>
+    <div className="min-h-screen flex items-center justify-center bg-[var(--background)]">
+      <div className="text-center max-w-md mx-auto px-4">
+        <div className="w-16 h-16 rounded-full bg-[var(--background-secondary)] border border-[var(--border)] flex items-center justify-center mx-auto mb-4">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" className="text-[var(--foreground-muted)]">
+            <path d="M19 3H5C3.89543 3 3 3.89543 3 5V19C3 20.1046 3.89543 21 5 21H19C20.1046 21 21 20.1046 21 19V5C21 3.89543 20.1046 3 19 3Z" stroke="currentColor" strokeWidth="2" fill="none" />
+            <path d="M10 9L15 12L10 15V9Z" stroke="currentColor" strokeWidth="2" fill="none" strokeLinejoin="round" />
+          </svg>
+        </div>
+        <p className="text-[var(--foreground-muted)]">動画が見つかりませんでした</p>
+      </div>
     </div>
   );
 }
-

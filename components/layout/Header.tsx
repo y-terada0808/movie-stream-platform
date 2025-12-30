@@ -2,21 +2,40 @@ import Link from 'next/link';
 
 export default function Header() {
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/60">
-      <div className="container mx-auto flex h-16 items-center justify-between px-4">
+    <header className="sticky top-0 z-50 w-full glass border-b border-[var(--border)]">
+      <div className="container-custom flex h-16 items-center justify-between">
+        {/* ロゴ */}
         <Link
           href="/"
-          className="flex items-center space-x-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded"
+          className="flex items-center gap-3 group"
           aria-label="ホームに戻る"
         >
-          <span className="text-xl font-bold text-gray-900">
-            動画配信プラットフォーム
+          {/* ロゴアイコン */}
+          <div className="relative flex items-center justify-center w-9 h-9 rounded-lg bg-[var(--accent)] transition-transform duration-200 group-hover:scale-105">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              className="text-[var(--background)]"
+            >
+              <path
+                d="M5 3L19 12L5 21V3Z"
+                fill="currentColor"
+              />
+            </svg>
+          </div>
+          {/* ロゴテキスト */}
+          <span className="text-lg font-semibold tracking-tight text-[var(--foreground)] hidden sm:block">
+            StreamLearn
           </span>
         </Link>
-        <nav aria-label="メインナビゲーション" className="flex items-center space-x-4">
+
+        {/* ナビゲーション */}
+        <nav aria-label="メインナビゲーション" className="flex items-center gap-2">
           <Link
             href="/"
-            className="text-sm font-medium text-gray-700 hover:text-gray-900 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded px-2 py-1"
+            className="px-4 py-2 text-sm font-medium text-[var(--foreground-secondary)] hover:text-[var(--foreground)] rounded-lg hover:bg-[var(--background-tertiary)] transition-all duration-200"
           >
             コース一覧
           </Link>
@@ -25,4 +44,3 @@ export default function Header() {
     </header>
   );
 }
-
